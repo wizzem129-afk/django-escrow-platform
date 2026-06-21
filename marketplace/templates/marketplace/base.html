@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWPLATFORM | Secure Escrow</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Smooth Global Resets & Behaviors */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfcfc;
+            color: #111111;
+            opacity: 0;
+            animation: pageFadeIn 0.6s ease forwards; /* Smooth page loading animation */
+        }
+
+        /* Animations Keyframes */
+        @keyframes pageFadeIn {
+            to { opacity: 1; }
+        }
+        @keyframes pulseDot {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        @keyframes dropdownSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Interactive Element Micro-Animations */
+        .nav-link {
+            color: #aaaaaa;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.25s ease, transform 0.2s ease;
+        }
+        .nav-link:hover {
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background-color: #28a745;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-block;
+            transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+        }
+        .btn-primary:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Dropdown Menu Element Styling */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.85rem;
+            width: 240px; /* Made slightly wider for cleaner layout space */
+            background-color: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
+            overflow: visible; /* Lets the language flyout slide out smoothly */
+            z-index: 1100;
+            transform-origin: top right;
+        }
+        .dropdown-menu.show {
+            display: block;
+            animation: dropdownSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem; /* Increased gap for noticeable breathing space */
+            padding: 0.95rem 1.35rem; /* Noticeably padded items */
+            color: #444444;
+            text-decoration: none;
+            font-size: 0.95rem; /* Upgraded font readability size */
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+            cursor: pointer;
+        }
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            color: #111111;
+            padding-left: 1.5rem; /* Interactive subtle push highlight */
+        }
+
+        /* Vector Dropdown Icons Setup */
+        .dropdown-icon {
+            color: #8e99a7;
+            width: 18px; /* Increased from 16px to look strong and clear */
+            height: 18px;
+            transition: color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .dropdown-item:hover .dropdown-icon {
+            color: #28a745;
+            transform: scale(1.05);
+        }
+
+        /* Destructive System Log Out States */
+        .dropdown-item.logout-action {
+            color: #dc3545;
+        }
+        .dropdown-item.logout-action .dropdown-icon {
+            color: rgba(220, 53, 69, 0.75);
+        }
+        .dropdown-item.logout-action:hover {
+            background-color: rgba(220, 53, 69, 0.05);
+            color: #bd2130;
+        }
+        .dropdown-item.logout-action:hover .dropdown-icon {
+            color: #bd2130;
+        }
+
+        /* Form Controls focus state */
+        input, textarea, select {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #28a745 !important;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.15) !important;
+        }
+
+        /* Language flyout responsive utility styling */
+        .lang-dropdown-container {
+            position: relative;
+        }
+        .lang-dropdown-container:hover .lang-options {
+            display: block !important;
+        }
+        .lang-options a {
+            transition: background-color 0.2s, color 0.2s, padding-left 0.2s;
+        }
+        .lang-options a:hover {
+            background-color: #f8f9fa;
+            color: #28a745 !important;
+            padding-left: 1.5rem;
+        }
+
+        /* --- MODERN HIGH-END INTERACTIVE BACKGROUND WRAPPER --- */
+        .modern-bg-wrapper {
+            position: relative;
+            overflow: hidden;
+            background-color: #fcfcfc;
+            min-height: calc(100vh - 73px); /* Offsets sticky nav space */
+        }
+
+        /* Premium ambient blur nodes */
+        .modern-bg-wrapper::before {
+            content: "";
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            top: -250px;
+            right: -150px;
+            background: radial-gradient(circle, rgba(40, 167, 69, 0.05) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .modern-bg-wrapper::after {
+            content: "";
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            bottom: -150px;
+            left: -200px;
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.02) 0%, rgba(255,255,255,0) 65%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Isolates template layout content cards crisp and cleanly above canvas illustrations */
+        .main-content-container {
+            position: relative;
+            z-index: 1;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Navigation Bar Menu -->
+    <nav style="background-color: #111111; padding: 1.25rem 3rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222222; position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(8px); background-color: rgba(17, 17, 17, 0.95);">
+        
+        <a href="{% url 'homepage' %}" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-family: 'Syncopate', sans-serif; color: #ffffff; font-size: 1.3rem; letter-spacing: 2px; font-weight: 700;">OW</span>
+            <span style="font-family: 'Inter', sans-serif; color: #28a745; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.5px; background: rgba(40, 167, 69, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px;">PLATFORM</span>
+            <span style="width: 8px; height: 8px; background-color: #28a745; border-radius: 50%; display: inline-block; animation: pulseDot 2s infinite ease-in-out; margin-left: 2px;"></span>
+        </a>
+        
+        <div style="display: flex; align-items: center; gap: 2rem;">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'browse_products' %}" class="nav-link">
+                    {% if request.session.platform_language == 'fr' %}Parcourir les Produits
+                    {% elif request.session.platform_language == 'ar' %}تصفح المنتجات
+                    {% else %}Browse Products{% endif %}
+                </a>
+                
+                {% if request.user.profile.role|lower == 'seller' %}
+                    <a href="{% url 'create_product' %}" style="color: #28a745; text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                        {% if request.session.platform_language == 'fr' %}+ Créer un lien d'achat
+                        {% elif request.session.platform_language == 'ar' %}+ إنشاء رابط طلب
+                        {% else %}+ Create Order Link{% endif %}
+                    </a>
+                {% endif %}
+                
+                <a href="{% url 'dashboard' %}" class="nav-link">
+                    {% if request.session.platform_language == 'fr' %}Tableau de bord
+                    {% elif request.session.platform_language == 'ar' %}لوحة التحكم
+                    {% else %}Dashboard{% endif %}
+                </a>
+                
+                <div style="width: 1px; height: 16px; background-color: #333333; margin: 0 0.25rem;"></div>
+                
+                <div style="position: relative;">
+                    <button id="profileDropdownBtn" style="background: #222222; color: #ffffff; border: 1px solid #333333; padding: 0.6rem 1.2rem; border-radius: 20px; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.6rem; transition: background 0.2s, border-color 0.2s;">
+                        <span>{{ request.user.username }}</span>
+                        <!-- Clean, visible geometric SVG Chevron -->
+                        <svg id="dropdownChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); color: #888888;">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    
+                    <div id="profileDropdownMenu" class="dropdown-menu">
+                        <div style="padding: 1.1rem 1.35rem; border-bottom: 1px solid #eeeeee; background: #fafafa; border-top-left-radius: 10px; border-top-right-radius: 10px;">
+                            <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: #888888; font-weight: 700; display: block; margin-bottom: 0.15rem;">
+                                {% if request.session.platform_language == 'fr' %}Rôle du Compte
+                                {% elif request.session.platform_language == 'ar' %}نوع الحساب
+                                {% else %}Account Role{% endif %}
+                            </span>
+                            <span style="font-size: 1rem; font-weight: 700; color: #28a745; text-transform: capitalize;">
+                                {% if request.session.platform_language == 'fr' %}
+                                    {% if request.user.profile.role|lower == 'seller' %}Vendeur{% else %}Acheteur{% endif %}
+                                {% elif request.session.platform_language == 'ar' %}
+                                    {% if request.user.profile.role|lower == 'seller' %}بائع{% else %}مشتري{% endif %}
+                                {% else %}
+                                    {{ request.user.profile.role }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="dropdown-item lang-dropdown-container" style="justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 0.9rem;">
+                                <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                </svg>
+                                <span>
+                                    {% if request.session.platform_language == 'fr' %}Langue (FR)
+                                    {% elif request.session.platform_language == 'ar' %}اللغة (AR)
+                                    {% else %}Language (EN){% endif %}
+                                </span>
+                            </div>
+                            <!-- Styled Visible Vector Arrow for Sub-menus -->
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: #bbbbbb;">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                            
+                            <div class="lang-options" style="display: none; position: absolute; left: 100%; top: -1px; background: #ffffff; border: 1px solid #eeeeee; border-radius: 10px; box-shadow: 6px 6px 20px rgba(0,0,0,0.08); min-width: 140px; z-index: 1200; padding: 0.4rem 0;">
+                                <a href="{% url 'set_language' %}?lang=en" style="display: block; padding: 0.7rem 1.35rem; color: #444444; text-decoration: none; font-size: 0.9rem; font-weight: 500;">English (EN)</a>
+                                <a href="{% url 'set_language' %}?lang=fr" style="display: block; padding: 0.7rem 1.35rem; color: #444444; text-decoration: none; font-size: 0.9rem; font-weight: 500;">Français (FR)</a>
+                                <a href="{% url 'set_language' %}?lang=ar" style="display: block; padding: 0.7rem 1.35rem; color: #444444; text-decoration: none; font-size: 0.9rem; font-weight: 500; text-align: right;">العربية (AR)</a>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'settings' %}" class="dropdown-item">
+                            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                            <span>
+                                {% if request.session.platform_language == 'fr' %}Paramètres
+                                {% elif request.session.platform_language == 'ar' %}الإعدادات
+                                {% else %}Settings{% endif %}
+                            </span>
+                        </a>
+
+                        <div style="height: 1px; background-color: #eeeeee;"></div>
+
+                        <a href="{% url 'logout' %}" class="dropdown-item logout-action" style="border-bottom-left-radius: 10px; border-bottom-right-radius: 10px;">
+                            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span style="font-weight: 600;">
+                                {% if request.session.platform_language == 'fr' %}Déconnexion
+                                {% elif request.session.platform_language == 'ar' %}تسجيل الخروج
+                                {% else %}Log Out{% endif %}
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-link">
+                    {% if request.session.platform_language == 'fr' %}Connexion
+                    {% elif request.session.platform_language == 'ar' %}تسجيل الدخول
+                    {% else %}Login{% endif %}
+                </a>
+                <a href="{% url 'register' %}" class="btn-primary">
+                    {% if request.session.platform_language == 'fr' %}S'inscrire
+                    {% elif request.session.platform_language == 'ar' %}إنشاء حساب
+                    {% else %}Register{% endif %}
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Background Artwork Wrapper Area -->
+    <div class="modern-bg-wrapper">
+        
+        <!-- Architectural Geometric Blueprint SVG Overlay -->
+        <div style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.7; pointer-events: none; z-index: 0;">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="gridPattern" width="50" height="50" patternUnits="userSpaceOnUse">
+                        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(0, 0, 0, 0.02)" stroke-width="1"/>
+                    </pattern>
+                    <linearGradient id="vectorAccentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="rgba(40, 167, 69, 0.12)" />
+                        <stop offset="70%" stop-color="rgba(40, 167, 69, 0.01)" />
+                        <stop offset="100%" stop-color="transparent" />
+                    </linearGradient>
+                </defs>
+                <!-- Grid background rendering -->
+                <rect width="100%" height="100%" fill="url(#gridPattern)" />
+                <!-- Dynamic structural geometric abstract layout line illustration -->
+                <path d="M-100,150 L900,-50 M50,700 L1300,250 M300,-100 L1100,500" stroke="url(#vectorAccentGrad)" stroke-width="1.5" fill="none" />
+                <circle cx="85%" cy="25%" r="180" stroke="rgba(40, 167, 69, 0.03)" stroke-width="1" fill="none" />
+                <circle cx="85%" cy="25%" r="320" stroke="rgba(40, 167, 69, 0.015)" stroke-width="1" stroke-dasharray="10,10" fill="none" />
+            </svg>
+        </div>
+
+        <!-- Rendered App Views Container Content -->
+        <div class="main-content-container">
+            {% block content %}
+            {% endblock %}
+        </div>
+        
+    </div>
+
+    <!-- Dropdown Control Interactions Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownBtn = document.getElementById('profileDropdownBtn');
+            const dropdownMenu = document.getElementById('profileDropdownMenu');
+            const chevron = document.getElementById('dropdownChevron');
+
+            if (dropdownBtn && dropdownMenu) {
+                dropdownBtn.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    const isShown = dropdownMenu.classList.contains('show');
+                    
+                    if (isShown) {
+                        dropdownMenu.classList.remove('show');
+                        if (chevron) chevron.style.transform = 'rotate(0deg)';
+                    } else {
+                        dropdownMenu.classList.add('show');
+                        if (chevron) chevron.style.transform = 'rotate(180deg)';
+                    }
+                });
+
+                document.addEventListener('click', function() {
+                    dropdownMenu.classList.remove('show');
+                    if (chevron) chevron.style.transform = 'rotate(0deg)';
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

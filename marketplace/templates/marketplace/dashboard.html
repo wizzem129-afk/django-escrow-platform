@@ -1,0 +1,129 @@
+{% extends 'marketplace/base.html' %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 2rem auto; padding: 0 1rem;">
+    
+    <div style="margin-bottom: 2rem;">
+        <h2 style="color: #111111;">Account Dashboard</h2>
+        <p style="color: #6c757d;">Logged in as: <strong>{{ request.user.username }}</strong> (<span style="text-transform: capitalize; color: #28a745; font-weight:600;">{{ role }}</span>)</p>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #e1e1e1; margin-bottom: 2rem;">
+
+    {% if role == 'seller' %}
+        <h3 style="margin-bottom: 1rem; color: #111111;">Incoming Escrow Orders</h3>
+        {% if not incoming_orders %}
+            <p style="color: #888; background: white; padding: 2rem; border-radius: 6px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); margin-bottom: 3rem;">No incoming orders yet. Share your product links with clients!</p>
+        {% else %}
+            <div style="background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 3rem;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: #111; color: white;">
+                        <tr>
+                            <th style="padding: 1rem;">Order ID</th>
+                            <th style="padding: 1rem;">Product / Contract</th>
+                            <th style="padding: 1rem;">Buyer</th>
+                            <th style="padding: 1rem;">Payout Value</th>
+                            <th style="padding: 1rem;">Escrow Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in incoming_orders %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 1rem; font-weight: bold;">#{{ order.id }}</td>
+                            <td style="padding: 1rem;">{% if order.product %}{{ order.product.title }}{% else %}Deleted Product{% endif %}</td>
+                            <td style="padding: 1rem;">{{ order.buyer.username }}</td>
+                            <td style="padding: 1rem; color: #28a745; font-weight: 600;">${{ order.amount }}</td>
+                            <td style="padding: 1rem;">
+                                {% if order.status == 'in_escrow' %}
+                                    <span style="background: #fff3cd; color: #856404; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Funds In Escrow</span>
+                                {% elif order.status == 'released' %}
+                                    <span style="background: #d4edda; color: #155724; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">Paid Out ✓</span>
+                                {% else %}
+                                    <span style="background: #e2e3e5; color: #383d41; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">{{ order.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        <h3 style="margin-bottom: 1rem; color: #111111;">Your Active Product Listings</h3>
+        {% if not my_products %}
+            <p style="color: #888; background: white; padding: 2rem; border-radius: 6px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">You have not created any product links yet.</p>
+        {% else %}
+            <div style="background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: #222; color: white;">
+                        <tr>
+                            <th style="padding: 1rem;">Product Title</th>
+                            <th style="padding: 1rem;">Price Set</th>
+                            <th style="padding: 1rem;">Delivery Time</th>
+                            <th style="padding: 1rem; text-align: right;">System Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in my_products %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 1rem; font-weight: 600; color: #111111;">{{ product.title }}</td>
+                            <td style="padding: 1rem; color: #28a745; font-weight: 600;">${{ product.price }}</td>
+                            <td style="padding: 1rem; color: #6c757d;">{{ product.delivery_time_days }} Days</td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <a href="{% url 'delete_product' product.id %}" 
+                                   style="color: #dc3545; text-decoration: none; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(220, 53, 69, 0.3); padding: 0.4rem 0.8rem; border-radius: 4px; background-color: rgba(220, 53, 69, 0.02); transition: all 0.2s;"
+                                   onclick="return confirm('Are you absolutely sure you want to permanently delete this contract link? This action cannot be undone.');"
+                                   onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='#ffffff';" 
+                                   onmouseout="this.style.backgroundColor='rgba(220, 53, 69, 0.02)'; this.style.color='#dc3545';">
+                                    Delete Link
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <h3 style="margin-bottom: 1rem; color: #111111;">Your Secured Purchases</h3>
+        {% if not my_orders %}
+            <p style="color: #888; background: white; padding: 2rem; border-radius: 6px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">You haven't initiated any secure escrow payments yet.</p>
+        {% else %}
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+                {% for order in my_orders %}
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-size: 0.8rem; color: #888; font-weight: bold; display: block; margin-bottom: 0.25rem;">ORDER #{{ order.id }}</span>
+                            <h4 style="font-size: 1.1rem; color: #111; margin-bottom: 0.5rem;">{% if order.product %}{{ order.product.title }}{% else %}Deleted Product{% endif %}</h4>
+                            <p style="font-size: 0.9rem; color: #6c757d;">Contracted Amount: <strong style="color: #28a745;">${{ order.amount }}</strong> via Seller <strong>{{ order.seller.username }}</strong></p>
+                        </div>
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+                            
+                            {% if order.status == 'in_escrow' %}
+                                <span style="background: #fff3cd; color: #856404; padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">
+                                    Funds In Escrow
+                                </span>
+                                <a href="{% url 'release_funds' order.id %}" style="text-decoration: none;">
+                                    <button style="background: #28a745; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s;">Release Funds</button>
+                                </a>
+                            {% elif order.status == 'released' %}
+                                <span style="background: #d4edda; color: #155724; padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">
+                                    Funds Settled ✓
+                                </span>
+                                <button disabled style="background: #e2e3e5; color: #6c757d; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: 600; cursor: not-allowed;">Funds Settled ✓</button>
+                            {% else %}
+                                <span style="background: #e2e3e5; color: #383d41; padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">
+                                    {{ order.get_status_display }}
+                                </span>
+                                <button disabled style="background: #e2e3e5; color: #6c757d; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-weight: 600; cursor: not-allowed;">Locked</button>
+                            {% endif %}
+                            
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
